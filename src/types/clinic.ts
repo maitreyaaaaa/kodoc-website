@@ -96,6 +96,62 @@ export interface Consultation {
   completedAt?: string;
 }
 
+export type ConversationMode = "ai" | "human";
+export type ConversationStatus = "active" | "resolved";
+export type ConversationState =
+  | "idle"
+  | "selecting_doctor"
+  | "selecting_date"
+  | "selecting_slot"
+  | "confirming"
+  | "booked"
+  | "handoff";
+
+export interface Conversation {
+  id: string;
+  patientId?: string;
+  waId: string;
+  waName: string;
+  mode: ConversationMode;
+  status: ConversationStatus;
+  state: ConversationState;
+  assignedTo?: string;
+  lastMessageAt: string;
+  unreadCount: number;
+}
+
+export interface Message {
+  id: string;
+  conversationId: string;
+  role: "patient" | "bot" | "staff";
+  content: string;
+  createdAt: string;
+  isRead: boolean;
+}
+
+export type ReminderType = "confirmation" | "reminder_24h" | "reminder_1h" | "follow_up" | "no_show_followup";
+export type ReminderStatus = "pending" | "sent" | "failed" | "cancelled";
+
+export interface Reminder {
+  id: string;
+  appointmentId: string;
+  patientId: string;
+  type: ReminderType;
+  channel: "whatsapp";
+  status: ReminderStatus;
+  scheduledAt: string;
+  sentAt?: string;
+  errorMessage?: string;
+}
+
+export interface NotificationSettings {
+  sendConfirmation: boolean;
+  sendReminder24h: boolean;
+  sendReminder1h: boolean;
+  sendFollowUp: boolean;
+  sendNoShowFollowup: boolean;
+}
+
 export interface FrontDeskAction {
   id: string;
   title: string;

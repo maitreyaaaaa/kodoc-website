@@ -2,10 +2,14 @@ import type {
   Appointment,
   Clinic,
   Consultation,
+  Conversation,
   Doctor,
   FrontDeskAction,
+  Message,
+  NotificationSettings,
   Patient,
   QueueToken,
+  Reminder,
   Service,
   UserProfile,
 } from "../types/clinic";
@@ -244,6 +248,133 @@ export const consultations: Consultation[] = [
     createdAt: "2026-06-03 09:33 AM",
   },
 ];
+
+export const conversations: Conversation[] = [
+  {
+    id: "conv-1",
+    patientId: "p-6",
+    waId: "919177710101@s.whatsapp.net",
+    waName: "Nikhil Das",
+    mode: "ai",
+    status: "active",
+    state: "booked",
+    lastMessageAt: "10:22 AM",
+    unreadCount: 0,
+  },
+  {
+    id: "conv-2",
+    patientId: "p-8",
+    waId: "919444410987@s.whatsapp.net",
+    waName: "Kiran Patel",
+    mode: "human",
+    status: "active",
+    state: "handoff",
+    assignedTo: "Ananya Rao",
+    lastMessageAt: "10:48 AM",
+    unreadCount: 2,
+  },
+  {
+    id: "conv-3",
+    waId: "919999900001@s.whatsapp.net",
+    waName: "Unknown patient",
+    mode: "ai",
+    status: "active",
+    state: "selecting_doctor",
+    lastMessageAt: "10:51 AM",
+    unreadCount: 1,
+  },
+];
+
+export const messages: Message[] = [
+  {
+    id: "msg-1",
+    conversationId: "conv-1",
+    role: "patient",
+    content: "I need to confirm my appointment for today.",
+    createdAt: "10:20 AM",
+    isRead: true,
+  },
+  {
+    id: "msg-2",
+    conversationId: "conv-1",
+    role: "bot",
+    content: "Your appointment is confirmed. Token #6 at 10:30 AM with Dr. Ramesh Kumar.",
+    createdAt: "10:22 AM",
+    isRead: true,
+  },
+  {
+    id: "msg-3",
+    conversationId: "conv-2",
+    role: "patient",
+    content: "I am stuck in traffic. Can I still come?",
+    createdAt: "10:45 AM",
+    isRead: false,
+  },
+  {
+    id: "msg-4",
+    conversationId: "conv-2",
+    role: "bot",
+    content: "I am connecting you with the clinic desk for help.",
+    createdAt: "10:46 AM",
+    isRead: true,
+  },
+  {
+    id: "msg-5",
+    conversationId: "conv-2",
+    role: "patient",
+    content: "Please tell reception I will reach in 10 minutes.",
+    createdAt: "10:48 AM",
+    isRead: false,
+  },
+  {
+    id: "msg-6",
+    conversationId: "conv-3",
+    role: "patient",
+    content: "Is the skin doctor available today?",
+    createdAt: "10:51 AM",
+    isRead: false,
+  },
+];
+
+export const reminders: Reminder[] = [
+  {
+    id: "rem-1",
+    appointmentId: "a-6",
+    patientId: "p-6",
+    type: "confirmation",
+    channel: "whatsapp",
+    status: "sent",
+    scheduledAt: "10:20 AM",
+    sentAt: "10:22 AM",
+  },
+  {
+    id: "rem-2",
+    appointmentId: "a-7",
+    patientId: "p-7",
+    type: "reminder_1h",
+    channel: "whatsapp",
+    status: "pending",
+    scheduledAt: "09:45 AM",
+  },
+  {
+    id: "rem-3",
+    appointmentId: "a-8",
+    patientId: "p-8",
+    type: "no_show_followup",
+    channel: "whatsapp",
+    status: "failed",
+    scheduledAt: "11:35 AM",
+    errorMessage: "Patient is already in human handoff.",
+  },
+];
+
+export const notificationSettings: NotificationSettings = {
+  sendConfirmation: true,
+  sendReminder24h: true,
+  sendReminder1h: false,
+  sendFollowUp: false,
+  sendNoShowFollowup: false,
+};
 
 export const frontDeskActions: FrontDeskAction[] = [
   {

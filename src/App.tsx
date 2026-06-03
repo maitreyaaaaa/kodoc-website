@@ -9,6 +9,8 @@ import { QueuePage } from "./pages/QueuePage";
 import { DoctorsPage } from "./pages/DoctorsPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { ConsultationsPage } from "./pages/ConsultationsPage";
+import { ConversationsPage } from "./pages/ConversationsPage";
+import { RemindersPage } from "./pages/RemindersPage";
 import { ClinicDataProvider } from "./store/ClinicDataContext";
 
 const pageCopy: Record<Exclude<PageKey, "today">, { title: string; eyebrow: string; description: string; actionLabel: string }> = {
@@ -93,6 +95,8 @@ export function App() {
     if (activePage === "doctors") return <DoctorsPage />;
     if (activePage === "services") return <ServicesPage />;
     if (activePage === "consultations") return <ConsultationsPage />;
+    if (activePage === "conversations") return <ConversationsPage />;
+    if (activePage === "reminders") return <RemindersPage />;
     const copy = pageCopy[activePage];
     return <PlaceholderPage {...copy} />;
   }, [activePage]);

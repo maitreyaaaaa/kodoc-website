@@ -3,10 +3,14 @@ import {
   appointments as initialAppointments,
   clinic,
   consultations as initialConsultations,
+  conversations as initialConversations,
   doctors as initialDoctors,
   frontDeskActions,
+  messages as initialMessages,
+  notificationSettings as initialNotificationSettings,
   patients as initialPatients,
   queueTokens as initialQueueTokens,
+  reminders as initialReminders,
   services as initialServices,
   userProfile,
 } from "../data/mockClinic";
@@ -16,10 +20,17 @@ import type {
   AppointmentStatus,
   Consultation,
   ConsultationVitals,
+  Conversation,
+  ConversationMode,
+  ConversationStatus,
   Doctor,
   DoctorStatus,
+  Message,
+  NotificationSettings,
   Patient,
   QueueToken,
+  Reminder,
+  ReminderStatus,
   Service,
 } from "../types/clinic";
 
@@ -65,6 +76,11 @@ interface SaveConsultationInput {
   status: Consultation["status"];
 }
 
+interface SendStaffMessageInput {
+  conversationId: string;
+  content: string;
+}
+
 interface ClinicDataContextValue {
   clinic: typeof clinic;
   userProfile: typeof userProfile;
@@ -75,6 +91,10 @@ interface ClinicDataContextValue {
   appointments: Appointment[];
   queueTokens: QueueToken[];
   consultations: Consultation[];
+  conversations: Conversation[];
+  messages: Message[];
+  reminders: Reminder[];
+  notificationSettings: NotificationSettings;
   addPatient: (input: NewPatientInput) => Patient;
   addAppointment: (input: NewAppointmentInput) => Appointment;
   addDoctor: (input: NewDoctorInput) => Doctor;
@@ -82,6 +102,11 @@ interface ClinicDataContextValue {
   addService: (input: NewServiceInput) => Service;
   toggleService: (serviceId: string) => void;
   saveConsultation: (input: SaveConsultationInput) => Consultation;
+  setConversationMode: (conversationId: string, mode: ConversationMode) => void;
+  updateConversationStatus: (conversationId: string, status: ConversationStatus) => void;
+  sendStaffMessage: (input: SendStaffMessageInput) => Message;
+  updateReminderStatus: (reminderId: string, status: ReminderStatus) => void;
+  toggleNotificationSetting: (key: keyof NotificationSettings) => void;
   updateAppointmentStatus: (appointmentId: string, status: AppointmentStatus) => void;
   updateQueueStatus: (appointmentId: string, status: QueueToken["status"]) => void;
   getPatientName: (patientId: string) => string;
@@ -89,6 +114,7 @@ interface ClinicDataContextValue {
   getDoctorName: (doctorId: string) => string;
   getAppointmentById: (appointmentId: string) => Appointment | undefined;
   getConsultationByAppointmentId: (appointmentId: string) => Consultation | undefined;
+  getMessagesForConversation: (conversationId: string) => Message[];
 }
 
 const ClinicDataContext = createContext<ClinicDataContextValue | null>(null);
@@ -100,6 +126,11 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [queueTokens, setQueueTokens] = useState<QueueToken[]>(initialQueueTokens);
   const [consultations, setConsultations] = useState<Consultation[]>(initialConsultations);
+  const [conversations, setConversations] = useState<Conversation[]>(initialConversations);
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [reminders, setReminders] = useState<Reminder[]>(initialReminders);
+  const [notificationSettings, setNotificationSettings] =
+    useState<NotificationSettings>(initialNotificationSettings);
 
   const value = useMemo<ClinicDataContextValue>(() => {
     function addPatient(input: NewPatientInput) {
@@ -232,6 +263,79 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       return savedConsultation;
     }
 
+    function setConversationMode(conversationId: string, mode: ConversationMode) {
+      setConversations((current) =>
+        current.map((conversation) =>
+          conversation.id === conversationId
+            ? {
+                ...conversation,
+                mode,
+                state: mode === "human" ? "handoff" : conversation.state,
+                assignedTo: mode === "human" ? userProfile.name : undefined,
+                unreadCount: 0,
+              }
+            : conversation,
+        ),
+      );
+    }
+
+    function updateConversationStatus(conversationId: string, status: ConversationStatus) {
+      setConversations((current) =>
+        current.map((conversation) =>
+          conversation.id === conversationId ? { ...conversation, status, unreadCount: 0 } : conversation,
+        ),
+      );
+    }
+
+    function sendStaffMessage(input: SendStaffMessageInput) {
+      const message: Message = {
+        id: `msg-${Date.now()}`,
+        conversationId: input.conversationId,
+        role: "staff",
+        content: input.content.trim(),
+        createdAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        isRead: true,
+      };
+
+      setMessages((current) => [...current, message]);
+      setConversations((current) =>
+        current.map((conversation) =>
+          conversation.id === input.conversationId
+            ? {
+                ...conversation,
+                mode: "human",
+                state: "handoff",
+                status: "active",
+                assignedTo: userProfile.name,
+                lastMessageAt: message.createdAt,
+                unreadCount: 0,
+              }
+            : conversation,
+        ),
+      );
+
+      return message;
+    }
+
+    function updateReminderStatus(reminderId: string, status: ReminderStatus) {
+      setReminders((current) =>
+        current.map((reminder) =>
+          reminder.id === reminderId
+            ? {
+                ...reminder,
+                status,
+                sentAt: status === "sent" ? new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : reminder.sentAt,
+                errorMessage: status === "failed" ? reminder.errorMessage ?? "Manual failure recorded." : undefined,
+              }
+            : reminder,
+        ),
+      );
+    }
+
+    function toggleNotificationSetting(key: keyof NotificationSettings) {
+      setNotificationSettings((current) => ({ ...current, [key]: !current[key] }));
+    }
+
     function updateAppointmentStatus(appointmentId: string, status: AppointmentStatus) {
       setAppointments((current) =>
         current.map((appointment) =>
@@ -277,6 +381,10 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       return consultations.find((consultation) => consultation.appointmentId === appointmentId);
     }
 
+    function getMessagesForConversation(conversationId: string) {
+      return messages.filter((message) => message.conversationId === conversationId);
+    }
+
     return {
       clinic,
       userProfile,
@@ -287,6 +395,10 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       appointments,
       queueTokens,
       consultations,
+      conversations,
+      messages,
+      reminders,
+      notificationSettings,
       addPatient,
       addAppointment,
       addDoctor,
@@ -294,6 +406,11 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       addService,
       toggleService,
       saveConsultation,
+      setConversationMode,
+      updateConversationStatus,
+      sendStaffMessage,
+      updateReminderStatus,
+      toggleNotificationSetting,
       updateAppointmentStatus,
       updateQueueStatus,
       getPatientName,
@@ -301,8 +418,20 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       getDoctorName,
       getAppointmentById,
       getConsultationByAppointmentId,
+      getMessagesForConversation,
     };
-  }, [appointments, consultations, doctors, patients, queueTokens, services]);
+  }, [
+    appointments,
+    consultations,
+    conversations,
+    doctors,
+    messages,
+    notificationSettings,
+    patients,
+    queueTokens,
+    reminders,
+    services,
+  ]);
 
   return <ClinicDataContext.Provider value={value}>{children}</ClinicDataContext.Provider>;
 }
