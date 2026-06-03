@@ -28,6 +28,7 @@ export type PageKey =
 interface SidebarProps {
   activePage: PageKey;
   onNavigate: (page: PageKey) => void;
+  allowedPages?: Set<PageKey>;
   mobile?: boolean;
 }
 
@@ -79,7 +80,13 @@ function NavButton({
   );
 }
 
-export function Sidebar({ activePage, onNavigate, mobile = false }: SidebarProps) {
+export function Sidebar({ activePage, onNavigate, allowedPages, mobile = false }: SidebarProps) {
+  const filterAllowed = (items: Array<{ key: PageKey; label: string; icon: typeof LayoutDashboard }>) =>
+    allowedPages ? items.filter((item) => allowedPages.has(item.key)) : items;
+  const primaryItems = filterAllowed(primaryNav);
+  const setupItems = filterAllowed(setupNav);
+  const futureItems = filterAllowed(futureNav);
+
   return (
     <aside
       className={`w-72 shrink-0 border-r border-clinic-line bg-white px-4 py-5 ${
@@ -97,21 +104,9 @@ export function Sidebar({ activePage, onNavigate, mobile = false }: SidebarProps
       </div>
 
       <nav className="mt-8 space-y-6" aria-label="Main navigation">
-        <div className="space-y-1">
-          {primaryNav.map((item) => (
-            <NavButton
-              key={item.key}
-              item={item}
-              active={activePage === item.key}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </div>
-
-        <div>
-          <p className="mb-2 px-3 text-xs font-semibold uppercase text-slate-400">Setup</p>
+        {primaryItems.length ? (
           <div className="space-y-1">
-            {setupNav.map((item) => (
+            {primaryItems.map((item) => (
               <NavButton
                 key={item.key}
                 item={item}
@@ -120,21 +115,39 @@ export function Sidebar({ activePage, onNavigate, mobile = false }: SidebarProps
               />
             ))}
           </div>
-        </div>
+        ) : null}
 
-        <div>
-          <p className="mb-2 px-3 text-xs font-semibold uppercase text-slate-400">Next modules</p>
-          <div className="space-y-1">
-            {futureNav.map((item) => (
-              <NavButton
-                key={item.key}
-                item={item}
-                active={activePage === item.key}
-                onNavigate={onNavigate}
-              />
-            ))}
+        {setupItems.length ? (
+          <div>
+            <p className="mb-2 px-3 text-xs font-semibold uppercase text-slate-400">Setup</p>
+            <div className="space-y-1">
+              {setupItems.map((item) => (
+                <NavButton
+                  key={item.key}
+                  item={item}
+                  active={activePage === item.key}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
+
+        {futureItems.length ? (
+          <div>
+            <p className="mb-2 px-3 text-xs font-semibold uppercase text-slate-400">Next modules</p>
+            <div className="space-y-1">
+              {futureItems.map((item) => (
+                <NavButton
+                  key={item.key}
+                  item={item}
+                  active={activePage === item.key}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </nav>
     </aside>
   );

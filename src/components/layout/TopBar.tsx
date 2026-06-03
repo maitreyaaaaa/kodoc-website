@@ -1,5 +1,6 @@
-import { Bell, Menu, Plus, Search, UserRound } from "lucide-react";
+import { Bell, LogOut, Menu, Plus, Search, UserRound } from "lucide-react";
 import { getTodayLabel } from "../../lib/format";
+import { useAuth } from "../../store/AuthContext";
 import { useClinicData } from "../../store/ClinicDataContext";
 
 interface TopBarProps {
@@ -8,6 +9,13 @@ interface TopBarProps {
 
 export function TopBar({ onMenuClick }: TopBarProps) {
   const { clinic, userProfile } = useClinicData();
+  const { profile, signOut, user } = useAuth();
+  const displayName = profile?.full_name ?? user?.email ?? userProfile.name;
+  const roleLabel = profile?.roles.includes("receptionist")
+    ? "Receptionist"
+    : profile?.roles.includes("doctor")
+      ? "Doctor"
+      : "Clinic admin";
 
   return (
     <header className="sticky top-0 z-20 border-b border-clinic-line bg-white/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/80 lg:px-6">
@@ -62,10 +70,19 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         <div className="hidden items-center gap-2 rounded-md border border-clinic-line bg-white px-3 py-2 md:flex">
           <UserRound className="size-4 text-slate-500" aria-hidden="true" />
           <div>
-            <p className="text-xs font-semibold text-clinic-ink">{userProfile.name}</p>
-            <p className="text-[11px] text-clinic-muted">Clinic admin</p>
+            <p className="max-w-44 truncate text-xs font-semibold text-clinic-ink">{displayName}</p>
+            <p className="text-[11px] text-clinic-muted">{roleLabel}</p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="inline-flex size-10 items-center justify-center rounded-md border border-clinic-line bg-white text-slate-600 hover:bg-slate-50"
+          aria-label="Sign out"
+        >
+          <LogOut className="size-4" aria-hidden="true" />
+        </button>
       </div>
     </header>
   );
