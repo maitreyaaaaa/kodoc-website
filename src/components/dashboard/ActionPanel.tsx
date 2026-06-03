@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, CircleDot } from "lucide-react";
-import { frontDeskActions } from "../../data/mockClinic";
+import { useClinicData } from "../../store/ClinicDataContext";
 
 const toneClass = {
   normal: "bg-slate-100 text-slate-600",
@@ -14,6 +14,8 @@ const toneIcon = {
 };
 
 export function ActionPanel() {
+  const { frontDeskActions } = useClinicData();
+
   return (
     <section className="rounded-lg border border-clinic-line bg-white shadow-sm">
       <div className="border-b border-clinic-line px-4 py-3">

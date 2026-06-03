@@ -3,6 +3,10 @@ import { AppShell } from "./components/layout/AppShell";
 import type { PageKey } from "./components/layout/Sidebar";
 import { DashboardPage } from "./pages/DashboardPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { AppointmentsPage } from "./pages/AppointmentsPage";
+import { PatientsPage } from "./pages/PatientsPage";
+import { QueuePage } from "./pages/QueuePage";
+import { ClinicDataProvider } from "./store/ClinicDataContext";
 
 const pageCopy: Record<Exclude<PageKey, "today">, { title: string; eyebrow: string; description: string; actionLabel: string }> = {
   appointments: {
@@ -80,6 +84,9 @@ export function App() {
 
   const currentView = useMemo(() => {
     if (activePage === "today") return <DashboardPage />;
+    if (activePage === "appointments") return <AppointmentsPage />;
+    if (activePage === "queue") return <QueuePage />;
+    if (activePage === "patients") return <PatientsPage />;
     const copy = pageCopy[activePage];
     return <PlaceholderPage {...copy} />;
   }, [activePage]);
@@ -91,8 +98,10 @@ export function App() {
   }
 
   return (
-    <AppShell activePage={activePage} onNavigate={handleNavigate}>
-      {currentView}
-    </AppShell>
+    <ClinicDataProvider>
+      <AppShell activePage={activePage} onNavigate={handleNavigate}>
+        {currentView}
+      </AppShell>
+    </ClinicDataProvider>
   );
 }

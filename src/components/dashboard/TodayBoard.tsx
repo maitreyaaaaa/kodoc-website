@@ -1,6 +1,5 @@
-import { appointments } from "../../data/mockClinic";
-import { getPatientName } from "../../lib/format";
 import { appointmentStatusLabel } from "../../lib/status";
+import { useClinicData } from "../../store/ClinicDataContext";
 import type { AppointmentStatus } from "../../types/clinic";
 
 const groups: AppointmentStatus[] = [
@@ -13,6 +12,8 @@ const groups: AppointmentStatus[] = [
 ];
 
 export function TodayBoard() {
+  const { appointments, getPatientName } = useClinicData();
+
   return (
     <section className="rounded-lg border border-clinic-line bg-white shadow-sm">
       <div className="border-b border-clinic-line px-4 py-3">

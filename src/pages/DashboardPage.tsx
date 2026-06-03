@@ -1,5 +1,4 @@
 import { CalendarDays, CheckCircle2, Clock3, UserCheck, XCircle } from "lucide-react";
-import { appointments } from "../data/mockClinic";
 import { ActionPanel } from "../components/dashboard/ActionPanel";
 import { AppointmentTable } from "../components/dashboard/AppointmentTable";
 import { DoctorStatusPanel } from "../components/dashboard/DoctorStatusPanel";
@@ -7,12 +6,13 @@ import { LiveQueueBar } from "../components/dashboard/LiveQueueBar";
 import { MetricCard } from "../components/dashboard/MetricCard";
 import { QueuePanel } from "../components/dashboard/QueuePanel";
 import { TodayBoard } from "../components/dashboard/TodayBoard";
-
-function countStatus(status: string) {
-  return appointments.filter((appointment) => appointment.status === status).length;
-}
+import { useClinicData } from "../store/ClinicDataContext";
 
 export function DashboardPage() {
+  const { appointments } = useClinicData();
+  const countStatus = (status: string) =>
+    appointments.filter((appointment) => appointment.status === status).length;
+
   return (
     <div className="space-y-5">
       <LiveQueueBar />

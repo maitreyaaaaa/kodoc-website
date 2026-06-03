@@ -1,7 +1,9 @@
-import { doctors } from "../../data/mockClinic";
 import { doctorStatusClass, doctorStatusLabel } from "../../lib/status";
+import { useClinicData } from "../../store/ClinicDataContext";
 
 export function DoctorStatusPanel() {
+  const { doctors } = useClinicData();
+
   return (
     <section className="rounded-lg border border-clinic-line bg-white shadow-sm">
       <div className="border-b border-clinic-line px-4 py-3">

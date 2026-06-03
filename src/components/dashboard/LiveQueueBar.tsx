@@ -1,8 +1,8 @@
 import { Activity, MessageCircle, Plus, UserCheck, WifiOff } from "lucide-react";
-import { appointments, queueTokens } from "../../data/mockClinic";
-import { getAppointmentById, getDoctorName, getPatientName } from "../../lib/format";
+import { useClinicData } from "../../store/ClinicDataContext";
 
 export function LiveQueueBar() {
+  const { appointments, queueTokens, getAppointmentById, getDoctorName, getPatientName } = useClinicData();
   const servingToken = queueTokens.find((token) => token.status === "serving");
   const servingAppointment = servingToken ? getAppointmentById(servingToken.appointmentId) : undefined;
   const waitingCount = queueTokens.filter((token) => token.status === "waiting").length;

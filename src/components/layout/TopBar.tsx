@@ -1,12 +1,14 @@
 import { Bell, Menu, Plus, Search, UserRound } from "lucide-react";
-import { clinic, userProfile } from "../../data/mockClinic";
 import { getTodayLabel } from "../../lib/format";
+import { useClinicData } from "../../store/ClinicDataContext";
 
 interface TopBarProps {
   onMenuClick: () => void;
 }
 
 export function TopBar({ onMenuClick }: TopBarProps) {
+  const { clinic, userProfile } = useClinicData();
+
   return (
     <header className="sticky top-0 z-20 border-b border-clinic-line bg-white/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/80 lg:px-6">
       <div className="flex flex-wrap items-center gap-3">
