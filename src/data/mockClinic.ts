@@ -1,6 +1,7 @@
 import type {
   Appointment,
   Clinic,
+  Consultation,
   Doctor,
   FrontDeskAction,
   Patient,
@@ -198,6 +199,50 @@ export const queueTokens: QueueToken[] = [
   { appointmentId: "a-3", token: 3, patientsAhead: 0, status: "waiting" },
   { appointmentId: "a-4", token: 4, patientsAhead: 1, status: "waiting" },
   { appointmentId: "a-5", token: 5, patientsAhead: 2, status: "waiting" },
+];
+
+export const consultations: Consultation[] = [
+  {
+    id: "c-1",
+    appointmentId: "a-1",
+    patientId: "p-1",
+    doctorId: "dr-ramesh",
+    chiefComplaint: "Fever and body pain for two days",
+    symptoms: ["fever", "body_pain", "fatigue"],
+    vitals: {
+      temperature: "100.4 F",
+      bloodPressure: "118/76",
+      pulse: "84",
+      weight: "62 kg",
+      spo2: "98%",
+    },
+    diagnosis: "Viral fever, uncomplicated",
+    clinicalNotes: "Hydration advised. No respiratory distress. Review if fever persists after 48 hours.",
+    prescription: "Paracetamol 500mg after food, twice daily for 3 days.",
+    followUpDate: "2026-06-06",
+    status: "completed",
+    createdAt: "2026-06-03 09:18 AM",
+    completedAt: "2026-06-03 09:28 AM",
+  },
+  {
+    id: "c-2",
+    appointmentId: "a-2",
+    patientId: "p-2",
+    doctorId: "dr-sweetie",
+    chiefComplaint: "Child fever since last night",
+    symptoms: ["fever", "cold"],
+    vitals: {
+      temperature: "101.1 F",
+      pulse: "96",
+      weight: "24 kg",
+      spo2: "99%",
+    },
+    diagnosis: "",
+    clinicalNotes: "Consultation in progress. Parent reports reduced appetite but normal urine output.",
+    prescription: "",
+    status: "in_progress",
+    createdAt: "2026-06-03 09:33 AM",
+  },
 ];
 
 export const frontDeskActions: FrontDeskAction[] = [

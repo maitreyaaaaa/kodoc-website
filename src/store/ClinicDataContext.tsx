@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 import {
   appointments as initialAppointments,
   clinic,
+  consultations as initialConsultations,
   doctors as initialDoctors,
   frontDeskActions,
   patients as initialPatients,
@@ -13,6 +14,8 @@ import type {
   Appointment,
   AppointmentSource,
   AppointmentStatus,
+  Consultation,
+  ConsultationVitals,
   Doctor,
   DoctorStatus,
   Patient,
@@ -50,6 +53,18 @@ interface NewServiceInput {
   assignedDoctorIds: string[];
 }
 
+interface SaveConsultationInput {
+  appointmentId: string;
+  chiefComplaint: string;
+  symptoms: string[];
+  vitals: ConsultationVitals;
+  diagnosis: string;
+  clinicalNotes: string;
+  prescription: string;
+  followUpDate?: string;
+  status: Consultation["status"];
+}
+
 interface ClinicDataContextValue {
   clinic: typeof clinic;
   userProfile: typeof userProfile;
@@ -59,18 +74,21 @@ interface ClinicDataContextValue {
   patients: Patient[];
   appointments: Appointment[];
   queueTokens: QueueToken[];
+  consultations: Consultation[];
   addPatient: (input: NewPatientInput) => Patient;
   addAppointment: (input: NewAppointmentInput) => Appointment;
   addDoctor: (input: NewDoctorInput) => Doctor;
   updateDoctorStatus: (doctorId: string, status: DoctorStatus) => void;
   addService: (input: NewServiceInput) => Service;
   toggleService: (serviceId: string) => void;
+  saveConsultation: (input: SaveConsultationInput) => Consultation;
   updateAppointmentStatus: (appointmentId: string, status: AppointmentStatus) => void;
   updateQueueStatus: (appointmentId: string, status: QueueToken["status"]) => void;
   getPatientName: (patientId: string) => string;
   getPatientCode: (patientId: string) => string;
   getDoctorName: (doctorId: string) => string;
   getAppointmentById: (appointmentId: string) => Appointment | undefined;
+  getConsultationByAppointmentId: (appointmentId: string) => Consultation | undefined;
 }
 
 const ClinicDataContext = createContext<ClinicDataContextValue | null>(null);
@@ -81,6 +99,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
   const [patients, setPatients] = useState<Patient[]>(initialPatients);
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [queueTokens, setQueueTokens] = useState<QueueToken[]>(initialQueueTokens);
+  const [consultations, setConsultations] = useState<Consultation[]>(initialConsultations);
 
   const value = useMemo<ClinicDataContextValue>(() => {
     function addPatient(input: NewPatientInput) {
@@ -172,6 +191,47 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       );
     }
 
+    function saveConsultation(input: SaveConsultationInput) {
+      const appointment = getAppointmentById(input.appointmentId);
+      if (!appointment) throw new Error("Appointment not found");
+
+      let savedConsultation: Consultation | undefined;
+      setConsultations((current) => {
+        const existing = current.find((consultation) => consultation.appointmentId === input.appointmentId);
+        const base: Consultation = {
+          id: existing?.id ?? `c-${Date.now()}`,
+          appointmentId: input.appointmentId,
+          patientId: appointment.patientId,
+          doctorId: appointment.doctorId,
+          chiefComplaint: input.chiefComplaint.trim(),
+          symptoms: input.symptoms,
+          vitals: input.vitals,
+          diagnosis: input.diagnosis.trim(),
+          clinicalNotes: input.clinicalNotes.trim(),
+          prescription: input.prescription.trim(),
+          followUpDate: input.followUpDate?.trim() || undefined,
+          status: input.status,
+          createdAt: existing?.createdAt ?? new Date().toLocaleString("en-IN"),
+          completedAt:
+            input.status === "completed" ? existing?.completedAt ?? new Date().toLocaleString("en-IN") : undefined,
+        };
+
+        savedConsultation = base;
+
+        if (existing) {
+          return current.map((consultation) => (consultation.id === existing.id ? base : consultation));
+        }
+
+        return [base, ...current];
+      });
+
+      if (input.status === "completed") updateAppointmentStatus(input.appointmentId, "completed");
+      else updateAppointmentStatus(input.appointmentId, "in_consultation");
+
+      if (!savedConsultation) throw new Error("Consultation could not be saved");
+      return savedConsultation;
+    }
+
     function updateAppointmentStatus(appointmentId: string, status: AppointmentStatus) {
       setAppointments((current) =>
         current.map((appointment) =>
@@ -213,6 +273,10 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       return appointments.find((appointment) => appointment.id === appointmentId);
     }
 
+    function getConsultationByAppointmentId(appointmentId: string) {
+      return consultations.find((consultation) => consultation.appointmentId === appointmentId);
+    }
+
     return {
       clinic,
       userProfile,
@@ -222,20 +286,23 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       patients,
       appointments,
       queueTokens,
+      consultations,
       addPatient,
       addAppointment,
       addDoctor,
       updateDoctorStatus,
       addService,
       toggleService,
+      saveConsultation,
       updateAppointmentStatus,
       updateQueueStatus,
       getPatientName,
       getPatientCode,
       getDoctorName,
       getAppointmentById,
+      getConsultationByAppointmentId,
     };
-  }, [appointments, doctors, patients, queueTokens, services]);
+  }, [appointments, consultations, doctors, patients, queueTokens, services]);
 
   return <ClinicDataContext.Provider value={value}>{children}</ClinicDataContext.Provider>;
 }

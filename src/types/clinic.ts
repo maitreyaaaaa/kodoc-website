@@ -71,6 +71,31 @@ export interface QueueToken {
   status: "waiting" | "serving" | "completed" | "skipped" | "no_show";
 }
 
+export interface ConsultationVitals {
+  temperature?: string;
+  bloodPressure?: string;
+  pulse?: string;
+  weight?: string;
+  spo2?: string;
+}
+
+export interface Consultation {
+  id: string;
+  appointmentId: string;
+  patientId: string;
+  doctorId: string;
+  chiefComplaint: string;
+  symptoms: string[];
+  vitals: ConsultationVitals;
+  diagnosis: string;
+  clinicalNotes: string;
+  prescription: string;
+  followUpDate?: string;
+  status: "in_progress" | "completed";
+  createdAt: string;
+  completedAt?: string;
+}
+
 export interface FrontDeskAction {
   id: string;
   title: string;
