@@ -1,0 +1,98 @@
+import { useMemo, useState } from "react";
+import { AppShell } from "./components/layout/AppShell";
+import type { PageKey } from "./components/layout/Sidebar";
+import { DashboardPage } from "./pages/DashboardPage";
+import { PlaceholderPage } from "./pages/PlaceholderPage";
+
+const pageCopy: Record<Exclude<PageKey, "today">, { title: string; eyebrow: string; description: string; actionLabel: string }> = {
+  appointments: {
+    title: "Appointments",
+    eyebrow: "Daily operations",
+    description: "The full appointment list and booking flow will live here after the base dashboard is approved.",
+    actionLabel: "New appointment",
+  },
+  queue: {
+    title: "Queue",
+    eyebrow: "Token system",
+    description: "This page will expand the live token queue with arrivals, skipped tokens, and doctor-room movement.",
+    actionLabel: "Advance queue",
+  },
+  patients: {
+    title: "Patients",
+    eyebrow: "Patient registry",
+    description: "Patient search, profile history, and basic contact records will be added here next.",
+    actionLabel: "Add patient",
+  },
+  conversations: {
+    title: "Conversations",
+    eyebrow: "WhatsApp handoff",
+    description: "WhatsApp chat visibility and human takeover will connect here after the booking core exists.",
+    actionLabel: "Connect WhatsApp",
+  },
+  doctors: {
+    title: "Doctors",
+    eyebrow: "Clinic setup",
+    description: "Doctor profiles, working hours, breaks, leaves, slot duration, and assigned services will be managed here.",
+    actionLabel: "Add doctor",
+  },
+  services: {
+    title: "Services",
+    eyebrow: "Clinic setup",
+    description: "Consultation types, durations, and service-doctor assignments will be configured here.",
+    actionLabel: "Add service",
+  },
+  consultations: {
+    title: "Consultations",
+    eyebrow: "Coming next",
+    description: "Structured doctor notes and patient medical history are part of V1, but not part of this dashboard base.",
+    actionLabel: "Start consultation",
+  },
+  reminders: {
+    title: "Reminders",
+    eyebrow: "Coming later",
+    description: "Reminder rules, logs, and WhatsApp follow-ups will be added after booking and queue flows are stable.",
+    actionLabel: "Configure reminders",
+  },
+  reports: {
+    title: "Reports",
+    eyebrow: "Coming later",
+    description: "Operational analytics will stay simple: source mix, no-show rate, doctor load, and daily appointment trends.",
+    actionLabel: "View report",
+  },
+  settings: {
+    title: "Settings",
+    eyebrow: "Clinic admin",
+    description: "Clinic profile, users, connection status, and safe operational settings will be managed here.",
+    actionLabel: "Edit settings",
+  },
+};
+
+function getPageFromPath(): PageKey {
+  const lastSegment = window.location.pathname.split("/").filter(Boolean).at(-1);
+  if (!lastSegment || lastSegment === "greenleaf-family-clinic") return "today";
+  if (lastSegment === "today") return "today";
+  if (lastSegment in pageCopy) return lastSegment as PageKey;
+  return "today";
+}
+
+export function App() {
+  const [activePage, setActivePage] = useState<PageKey>(getPageFromPath);
+
+  const currentView = useMemo(() => {
+    if (activePage === "today") return <DashboardPage />;
+    const copy = pageCopy[activePage];
+    return <PlaceholderPage {...copy} />;
+  }, [activePage]);
+
+  function handleNavigate(page: PageKey) {
+    setActivePage(page);
+    const path = `/greenleaf-family-clinic/${page === "today" ? "today" : page}`;
+    window.history.pushState(null, "", path);
+  }
+
+  return (
+    <AppShell activePage={activePage} onNavigate={handleNavigate}>
+      {currentView}
+    </AppShell>
+  );
+}
