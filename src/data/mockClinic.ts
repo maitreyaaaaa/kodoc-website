@@ -1,6 +1,8 @@
 import type {
   Appointment,
+  AuditLogEntry,
   Clinic,
+  ClinicUser,
   Consultation,
   Conversation,
   Doctor,
@@ -20,12 +22,43 @@ export const clinic: Clinic = {
   city: "Hyderabad",
   phone: "+91 98765 43210",
   address: "Road No. 12, Banjara Hills, Hyderabad",
+  website: "https://greenleafclinic.in",
+  confirmationMode: "auto",
+  maxAdvanceBookingDays: 30,
+  whatsappStatus: "needs_scan",
 };
 
 export const userProfile: UserProfile = {
   name: "Ananya Rao",
   role: "clinic_admin",
 };
+
+export const clinicUsers: ClinicUser[] = [
+  {
+    id: "u-1",
+    name: "Ananya Rao",
+    username: "ananya_admin",
+    role: "admin",
+    status: "active",
+    lastSeen: "Today, 10:52 AM",
+  },
+  {
+    id: "u-2",
+    name: "Madhavi Desk",
+    username: "madhavi_frontdesk",
+    role: "receptionist",
+    status: "active",
+    lastSeen: "Today, 10:49 AM",
+  },
+  {
+    id: "u-3",
+    name: "Dr. Sweetie Varma",
+    username: "sweetie_doc",
+    role: "doctor",
+    status: "active",
+    lastSeen: "Today, 09:41 AM",
+  },
+];
 
 export const doctors: Doctor[] = [
   {
@@ -375,6 +408,36 @@ export const notificationSettings: NotificationSettings = {
   sendFollowUp: false,
   sendNoShowFollowup: false,
 };
+
+export const auditLogs: AuditLogEntry[] = [
+  {
+    id: "audit-1",
+    action: "appointment.status_changed",
+    entityType: "appointment",
+    entityLabel: "Token #2",
+    userName: "Ananya Rao",
+    createdAt: "Today, 10:56 AM",
+    detail: "Appointment moved to in consultation.",
+  },
+  {
+    id: "audit-2",
+    action: "conversation.mode_changed",
+    entityType: "conversation",
+    entityLabel: "Kiran Patel",
+    userName: "Ananya Rao",
+    createdAt: "Today, 10:48 AM",
+    detail: "AI mode changed to human handoff.",
+  },
+  {
+    id: "audit-3",
+    action: "reminder.failed",
+    entityType: "reminder",
+    entityLabel: "No-show follow-up",
+    userName: "System",
+    createdAt: "Today, 11:35 AM",
+    detail: "Reminder held because patient is already in handoff.",
+  },
+];
 
 export const frontDeskActions: FrontDeskAction[] = [
   {

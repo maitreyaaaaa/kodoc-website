@@ -17,11 +17,26 @@ export interface Clinic {
   city: string;
   phone: string;
   address: string;
+  website?: string;
+  confirmationMode: "auto" | "manual";
+  maxAdvanceBookingDays: number;
+  whatsappStatus: "connected" | "disconnected" | "needs_scan";
 }
 
 export interface UserProfile {
   name: string;
   role: "clinic_admin" | "receptionist";
+}
+
+export type ClinicUserRole = "admin" | "receptionist" | "doctor";
+
+export interface ClinicUser {
+  id: string;
+  name: string;
+  username: string;
+  role: ClinicUserRole;
+  status: "active" | "inactive";
+  lastSeen: string;
 }
 
 export interface Doctor {
@@ -150,6 +165,16 @@ export interface NotificationSettings {
   sendReminder1h: boolean;
   sendFollowUp: boolean;
   sendNoShowFollowup: boolean;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  entityType: string;
+  entityLabel: string;
+  userName: string;
+  createdAt: string;
+  detail: string;
 }
 
 export interface FrontDeskAction {

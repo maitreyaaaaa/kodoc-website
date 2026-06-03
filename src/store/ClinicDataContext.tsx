@@ -1,7 +1,9 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
   appointments as initialAppointments,
+  auditLogs as initialAuditLogs,
   clinic,
+  clinicUsers as initialClinicUsers,
   consultations as initialConsultations,
   conversations as initialConversations,
   doctors as initialDoctors,
@@ -18,6 +20,7 @@ import type {
   Appointment,
   AppointmentSource,
   AppointmentStatus,
+  AuditLogEntry,
   Consultation,
   ConsultationVitals,
   Conversation,
@@ -25,6 +28,9 @@ import type {
   ConversationStatus,
   Doctor,
   DoctorStatus,
+  Clinic,
+  ClinicUser,
+  ClinicUserRole,
   Message,
   NotificationSettings,
   Patient,
@@ -81,9 +87,25 @@ interface SendStaffMessageInput {
   content: string;
 }
 
+interface ClinicProfileInput {
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+  website?: string;
+  maxAdvanceBookingDays: number;
+}
+
+interface AddClinicUserInput {
+  name: string;
+  username: string;
+  role: ClinicUserRole;
+}
+
 interface ClinicDataContextValue {
-  clinic: typeof clinic;
+  clinic: Clinic;
   userProfile: typeof userProfile;
+  clinicUsers: ClinicUser[];
   doctors: Doctor[];
   services: Service[];
   frontDeskActions: typeof frontDeskActions;
@@ -95,6 +117,7 @@ interface ClinicDataContextValue {
   messages: Message[];
   reminders: Reminder[];
   notificationSettings: NotificationSettings;
+  auditLogs: AuditLogEntry[];
   addPatient: (input: NewPatientInput) => Patient;
   addAppointment: (input: NewAppointmentInput) => Appointment;
   addDoctor: (input: NewDoctorInput) => Doctor;
@@ -107,6 +130,11 @@ interface ClinicDataContextValue {
   sendStaffMessage: (input: SendStaffMessageInput) => Message;
   updateReminderStatus: (reminderId: string, status: ReminderStatus) => void;
   toggleNotificationSetting: (key: keyof NotificationSettings) => void;
+  updateClinicProfile: (input: ClinicProfileInput) => void;
+  setConfirmationMode: (mode: Clinic["confirmationMode"]) => void;
+  setWhatsappStatus: (status: Clinic["whatsappStatus"]) => void;
+  addClinicUser: (input: AddClinicUserInput) => ClinicUser;
+  toggleClinicUserStatus: (userId: string) => void;
   updateAppointmentStatus: (appointmentId: string, status: AppointmentStatus) => void;
   updateQueueStatus: (appointmentId: string, status: QueueToken["status"]) => void;
   getPatientName: (patientId: string) => string;
@@ -120,6 +148,8 @@ interface ClinicDataContextValue {
 const ClinicDataContext = createContext<ClinicDataContextValue | null>(null);
 
 export function ClinicDataProvider({ children }: { children: ReactNode }) {
+  const [clinicProfile, setClinicProfile] = useState<Clinic>(clinic);
+  const [clinicUsers, setClinicUsers] = useState<ClinicUser[]>(initialClinicUsers);
   const [doctors, setDoctors] = useState<Doctor[]>(initialDoctors);
   const [services, setServices] = useState<Service[]>(initialServices);
   const [patients, setPatients] = useState<Patient[]>(initialPatients);
@@ -131,8 +161,27 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
   const [reminders, setReminders] = useState<Reminder[]>(initialReminders);
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(initialNotificationSettings);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(initialAuditLogs);
 
   const value = useMemo<ClinicDataContextValue>(() => {
+    function recordAudit(action: string, entityType: string, entityLabel: string, detail: string) {
+      const entry: AuditLogEntry = {
+        id: `audit-${Date.now()}`,
+        action,
+        entityType,
+        entityLabel,
+        userName: userProfile.name,
+        createdAt: new Date().toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        detail,
+      };
+      setAuditLogs((current) => [entry, ...current]);
+    }
+
     function addPatient(input: NewPatientInput) {
       const nextNumber = patients.length + 1;
       const patient: Patient = {
@@ -144,6 +193,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       };
 
       setPatients((current) => [patient, ...current]);
+      recordAudit("patient.created", "patient", patient.name, `${patient.code} created from patient registry.`);
       return patient;
     }
 
@@ -175,6 +225,12 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
         },
       ]);
 
+      recordAudit(
+        "appointment.created",
+        "appointment",
+        `Token #${appointment.token}`,
+        `${getPatientName(appointment.patientId)} booked with ${getDoctorName(appointment.doctorId)}.`,
+      );
       return appointment;
     }
 
@@ -191,6 +247,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       };
 
       setDoctors((current) => [...current, doctor]);
+      recordAudit("doctor.created", "doctor", doctor.name, `${doctor.specialty} added to clinic setup.`);
       return doctor;
     }
 
@@ -198,6 +255,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       setDoctors((current) =>
         current.map((doctor) => (doctor.id === doctorId ? { ...doctor, status } : doctor)),
       );
+      recordAudit("doctor.status_updated", "doctor", getDoctorName(doctorId), `Doctor status changed to ${status}.`);
     }
 
     function addService(input: NewServiceInput) {
@@ -211,15 +269,18 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       };
 
       setServices((current) => [...current, service]);
+      recordAudit("service.created", "service", service.name, `Service added at Rs ${service.price}.`);
       return service;
     }
 
     function toggleService(serviceId: string) {
+      const service = services.find((item) => item.id === serviceId);
       setServices((current) =>
         current.map((service) =>
           service.id === serviceId ? { ...service, isActive: !service.isActive } : service,
         ),
       );
+      if (service) recordAudit("service.toggled", "service", service.name, "Service active state changed.");
     }
 
     function saveConsultation(input: SaveConsultationInput) {
@@ -259,6 +320,12 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       if (input.status === "completed") updateAppointmentStatus(input.appointmentId, "completed");
       else updateAppointmentStatus(input.appointmentId, "in_consultation");
 
+      recordAudit(
+        "consultation.saved",
+        "consultation",
+        getPatientName(appointment.patientId),
+        `Consultation saved as ${input.status}.`,
+      );
       if (!savedConsultation) throw new Error("Consultation could not be saved");
       return savedConsultation;
     }
@@ -277,6 +344,13 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
             : conversation,
         ),
       );
+      const conversation = conversations.find((item) => item.id === conversationId);
+      recordAudit(
+        "conversation.mode_changed",
+        "conversation",
+        conversation?.waName ?? conversationId,
+        `Conversation moved to ${mode} mode.`,
+      );
     }
 
     function updateConversationStatus(conversationId: string, status: ConversationStatus) {
@@ -284,6 +358,13 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
         current.map((conversation) =>
           conversation.id === conversationId ? { ...conversation, status, unreadCount: 0 } : conversation,
         ),
+      );
+      const conversation = conversations.find((item) => item.id === conversationId);
+      recordAudit(
+        "conversation.status_updated",
+        "conversation",
+        conversation?.waName ?? conversationId,
+        `Conversation status changed to ${status}.`,
       );
     }
 
@@ -314,6 +395,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
         ),
       );
 
+      recordAudit("message.staff_saved", "conversation", input.conversationId, "Staff reply saved locally.");
       return message;
     }
 
@@ -330,10 +412,65 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
             : reminder,
         ),
       );
+      const reminder = reminders.find((item) => item.id === reminderId);
+      recordAudit(
+        "reminder.status_updated",
+        "reminder",
+        reminder?.type ?? reminderId,
+        `Reminder status changed to ${status}.`,
+      );
     }
 
     function toggleNotificationSetting(key: keyof NotificationSettings) {
       setNotificationSettings((current) => ({ ...current, [key]: !current[key] }));
+      recordAudit("settings.notification_toggled", "settings", String(key), "Notification setting changed.");
+    }
+
+    function updateClinicProfile(input: ClinicProfileInput) {
+      setClinicProfile((current) => ({
+        ...current,
+        name: input.name.trim(),
+        phone: input.phone.trim(),
+        address: input.address.trim(),
+        city: input.city.trim(),
+        website: input.website?.trim() || undefined,
+        maxAdvanceBookingDays: input.maxAdvanceBookingDays,
+      }));
+      recordAudit("clinic.profile_updated", "clinic", input.name, "Clinic profile details updated.");
+    }
+
+    function setConfirmationMode(mode: Clinic["confirmationMode"]) {
+      setClinicProfile((current) => ({ ...current, confirmationMode: mode }));
+      recordAudit("clinic.confirmation_mode_updated", "clinic", clinicProfile.name, `Confirmation mode set to ${mode}.`);
+    }
+
+    function setWhatsappStatus(status: Clinic["whatsappStatus"]) {
+      setClinicProfile((current) => ({ ...current, whatsappStatus: status }));
+      recordAudit("clinic.whatsapp_status_updated", "clinic", clinicProfile.name, `WhatsApp status set to ${status}.`);
+    }
+
+    function addClinicUser(input: AddClinicUserInput) {
+      const user: ClinicUser = {
+        id: `u-${Date.now()}`,
+        name: input.name.trim(),
+        username: input.username.trim(),
+        role: input.role,
+        status: "active",
+        lastSeen: "Not yet logged in",
+      };
+      setClinicUsers((current) => [...current, user]);
+      recordAudit("user.created", "user", user.name, `${user.role} user added.`);
+      return user;
+    }
+
+    function toggleClinicUserStatus(userId: string) {
+      const user = clinicUsers.find((item) => item.id === userId);
+      setClinicUsers((current) =>
+        current.map((item) =>
+          item.id === userId ? { ...item, status: item.status === "active" ? "inactive" : "active" } : item,
+        ),
+      );
+      if (user) recordAudit("user.status_toggled", "user", user.name, "User active state changed.");
     }
 
     function updateAppointmentStatus(appointmentId: string, status: AppointmentStatus) {
@@ -347,6 +484,15 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       if (status === "no_show") updateQueueStatus(appointmentId, "no_show");
       if (status === "in_consultation") updateQueueStatus(appointmentId, "serving");
       if (status === "arrived" || status === "confirmed") updateQueueStatus(appointmentId, "waiting");
+      const appointment = appointments.find((item) => item.id === appointmentId);
+      if (appointment) {
+        recordAudit(
+          "appointment.status_changed",
+          "appointment",
+          `Token #${appointment.token}`,
+          `Appointment status changed to ${status}.`,
+        );
+      }
     }
 
     function updateQueueStatus(appointmentId: string, status: QueueToken["status"]) {
@@ -386,8 +532,9 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
     }
 
     return {
-      clinic,
+      clinic: clinicProfile,
       userProfile,
+      clinicUsers,
       doctors,
       services,
       frontDeskActions,
@@ -399,6 +546,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       messages,
       reminders,
       notificationSettings,
+      auditLogs,
       addPatient,
       addAppointment,
       addDoctor,
@@ -411,6 +559,11 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       sendStaffMessage,
       updateReminderStatus,
       toggleNotificationSetting,
+      updateClinicProfile,
+      setConfirmationMode,
+      setWhatsappStatus,
+      addClinicUser,
+      toggleClinicUserStatus,
       updateAppointmentStatus,
       updateQueueStatus,
       getPatientName,
@@ -422,6 +575,9 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
     };
   }, [
     appointments,
+    auditLogs,
+    clinicProfile,
+    clinicUsers,
     consultations,
     conversations,
     doctors,

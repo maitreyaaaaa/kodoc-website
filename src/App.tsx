@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { AppShell } from "./components/layout/AppShell";
 import type { PageKey } from "./components/layout/Sidebar";
 import { DashboardPage } from "./pages/DashboardPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { AppointmentsPage } from "./pages/AppointmentsPage";
 import { PatientsPage } from "./pages/PatientsPage";
 import { QueuePage } from "./pages/QueuePage";
@@ -11,6 +10,8 @@ import { ServicesPage } from "./pages/ServicesPage";
 import { ConsultationsPage } from "./pages/ConsultationsPage";
 import { ConversationsPage } from "./pages/ConversationsPage";
 import { RemindersPage } from "./pages/RemindersPage";
+import { ReportsPage } from "./pages/ReportsPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { ClinicDataProvider } from "./store/ClinicDataContext";
 
 const pageCopy: Record<Exclude<PageKey, "today">, { title: string; eyebrow: string; description: string; actionLabel: string }> = {
@@ -76,11 +77,24 @@ const pageCopy: Record<Exclude<PageKey, "today">, { title: string; eyebrow: stri
   },
 };
 
+const routePageKeys = new Set<PageKey>([
+  "today",
+  "appointments",
+  "queue",
+  "patients",
+  "conversations",
+  "doctors",
+  "services",
+  "consultations",
+  "reminders",
+  "reports",
+  "settings",
+]);
+
 function getPageFromPath(): PageKey {
   const lastSegment = window.location.pathname.split("/").filter(Boolean).at(-1);
   if (!lastSegment || lastSegment === "greenleaf-family-clinic") return "today";
-  if (lastSegment === "today") return "today";
-  if (lastSegment in pageCopy) return lastSegment as PageKey;
+  if (routePageKeys.has(lastSegment as PageKey)) return lastSegment as PageKey;
   return "today";
 }
 
@@ -97,8 +111,9 @@ export function App() {
     if (activePage === "consultations") return <ConsultationsPage />;
     if (activePage === "conversations") return <ConversationsPage />;
     if (activePage === "reminders") return <RemindersPage />;
-    const copy = pageCopy[activePage];
-    return <PlaceholderPage {...copy} />;
+    if (activePage === "reports") return <ReportsPage />;
+    if (activePage === "settings") return <SettingsPage />;
+    return <DashboardPage />;
   }, [activePage]);
 
   function handleNavigate(page: PageKey) {
