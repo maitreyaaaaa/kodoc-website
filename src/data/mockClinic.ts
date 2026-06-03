@@ -5,6 +5,7 @@ import type {
   FrontDeskAction,
   Patient,
   QueueToken,
+  Service,
   UserProfile,
 } from "../types/clinic";
 
@@ -27,6 +28,8 @@ export const doctors: Doctor[] = [
     name: "Dr. Ramesh Kumar",
     specialty: "General Physician",
     workingWindow: "09:00 AM - 02:00 PM",
+    slotDuration: 15,
+    consultationFee: 600,
     queueCount: 8,
     status: "busy",
   },
@@ -35,6 +38,8 @@ export const doctors: Doctor[] = [
     name: "Dr. Sweetie Varma",
     specialty: "Pediatrics",
     workingWindow: "10:00 AM - 04:00 PM",
+    slotDuration: 20,
+    consultationFee: 700,
     queueCount: 5,
     status: "available",
   },
@@ -43,8 +48,53 @@ export const doctors: Doctor[] = [
     name: "Dr. Imran Ali",
     specialty: "Dermatology",
     workingWindow: "12:00 PM - 06:00 PM",
+    slotDuration: 15,
+    consultationFee: 800,
     queueCount: 3,
     status: "on_break",
+  },
+];
+
+export const services: Service[] = [
+  {
+    id: "svc-general",
+    name: "General Consultation",
+    duration: 15,
+    price: 600,
+    assignedDoctorIds: ["dr-ramesh"],
+    isActive: true,
+  },
+  {
+    id: "svc-follow-up",
+    name: "Follow-up",
+    duration: 10,
+    price: 300,
+    assignedDoctorIds: ["dr-ramesh", "dr-imran"],
+    isActive: true,
+  },
+  {
+    id: "svc-pediatric",
+    name: "Child Fever Review",
+    duration: 20,
+    price: 700,
+    assignedDoctorIds: ["dr-sweetie"],
+    isActive: true,
+  },
+  {
+    id: "svc-derma",
+    name: "Skin Consultation",
+    duration: 15,
+    price: 800,
+    assignedDoctorIds: ["dr-imran"],
+    isActive: true,
+  },
+  {
+    id: "svc-vaccine",
+    name: "Vaccination",
+    duration: 10,
+    price: 500,
+    assignedDoctorIds: ["dr-sweetie"],
+    isActive: true,
   },
 ];
 

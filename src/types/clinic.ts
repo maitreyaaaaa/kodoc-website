@@ -29,8 +29,19 @@ export interface Doctor {
   name: string;
   specialty: string;
   workingWindow: string;
+  slotDuration: number;
+  consultationFee: number;
   queueCount: number;
   status: DoctorStatus;
+}
+
+export interface Service {
+  id: string;
+  name: string;
+  duration: number;
+  price: number;
+  assignedDoctorIds: string[];
+  isActive: boolean;
 }
 
 export interface Patient {

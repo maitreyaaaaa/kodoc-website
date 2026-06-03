@@ -6,6 +6,8 @@ import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { AppointmentsPage } from "./pages/AppointmentsPage";
 import { PatientsPage } from "./pages/PatientsPage";
 import { QueuePage } from "./pages/QueuePage";
+import { DoctorsPage } from "./pages/DoctorsPage";
+import { ServicesPage } from "./pages/ServicesPage";
 import { ClinicDataProvider } from "./store/ClinicDataContext";
 
 const pageCopy: Record<Exclude<PageKey, "today">, { title: string; eyebrow: string; description: string; actionLabel: string }> = {
@@ -87,13 +89,16 @@ export function App() {
     if (activePage === "appointments") return <AppointmentsPage />;
     if (activePage === "queue") return <QueuePage />;
     if (activePage === "patients") return <PatientsPage />;
+    if (activePage === "doctors") return <DoctorsPage />;
+    if (activePage === "services") return <ServicesPage />;
     const copy = pageCopy[activePage];
     return <PlaceholderPage {...copy} />;
   }, [activePage]);
 
   function handleNavigate(page: PageKey) {
     setActivePage(page);
-    const path = `/greenleaf-family-clinic/${page === "today" ? "today" : page}`;
+    const setupPath = page === "doctors" || page === "services" ? `setup/${page}` : page;
+    const path = `/greenleaf-family-clinic/${page === "today" ? "today" : setupPath}`;
     window.history.pushState(null, "", path);
   }
 
