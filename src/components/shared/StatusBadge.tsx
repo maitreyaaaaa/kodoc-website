@@ -1,16 +1,35 @@
-import type { AppointmentStatus } from "../../types/clinic";
-import { appointmentStatusClass, appointmentStatusLabel } from "../../lib/status";
+import * as React from "react"
+import { cn } from "../../lib/utils"
+import { AppointmentStatus, DoctorStatus } from "../../types/clinic"
+import { appointmentStatusLabel, appointmentStatusClass, doctorStatusLabel, doctorStatusClass } from "../../lib/status"
 
-interface StatusBadgeProps {
-  status: AppointmentStatus;
+export interface StatusBadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  status: AppointmentStatus | DoctorStatus
+  type?: "appointment" | "doctor"
 }
 
-export function StatusBadge({ status }: StatusBadgeProps) {
+export function StatusBadge({ status, type = "appointment", className, ...props }: StatusBadgeProps) {
+  let label = ""
+  let colorClass = ""
+
+  if (type === "appointment") {
+    label = appointmentStatusLabel[status as AppointmentStatus] || status
+    colorClass = appointmentStatusClass[status as AppointmentStatus] || ""
+  } else {
+    label = doctorStatusLabel[status as DoctorStatus] || status
+    colorClass = doctorStatusClass[status as DoctorStatus] || ""
+  }
+
   return (
-    <span
-      className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${appointmentStatusClass[status]}`}
+    <div
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        colorClass,
+        className
+      )}
+      {...props}
     >
-      {appointmentStatusLabel[status]}
-    </span>
-  );
+      {label}
+    </div>
+  )
 }
