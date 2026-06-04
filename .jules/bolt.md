@@ -1,0 +1,3 @@
+## 2024-12-20 - Context API Getter O(n²) Optimization
+**Learning:** Found a specific architectural bottleneck in the way context values expose getter functions (e.g., `getPatientName`, `getDoctorName`) using array `.find()`. When these getters are used inside iterations or other `useMemo` hooks across the application, it inadvertently results in O(n²) time complexity.
+**Action:** When exposing accessor/getter functions from a global state or context provider, pre-compute lookup maps (e.g., `Map<string, Patient>`) inside the context's `useMemo` rather than relying on dynamic `.find()` array methods on every call.
