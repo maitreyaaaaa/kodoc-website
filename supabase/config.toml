@@ -1,0 +1,12 @@
+[functions.admin-users]
+verify_jwt = true
+
+[functions.documents]
+verify_jwt = true
+
+[functions.generate-document]
+verify_jwt = true
+
+[functions.public-booking]
+verify_jwt = false
+

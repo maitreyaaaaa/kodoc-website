@@ -1,10 +1,12 @@
 import { FormEvent, useMemo, useState } from "react";
 import { Search, UserPlus } from "lucide-react";
+import { PatientDocumentsPanel } from "../components/patients/PatientDocumentsPanel";
 import { useClinicData } from "../store/ClinicDataContext";
 
 export function PatientsPage() {
   const { patients, appointments, getDoctorName, getPatientName, addPatient } = useClinicData();
   const [query, setQuery] = useState("");
+  const [selectedPatientId, setSelectedPatientId] = useState(patients[0]?.id ?? "");
   const [form, setForm] = useState({ name: "", phone: "", age: "" });
   const [message, setMessage] = useState("");
 
@@ -19,6 +21,7 @@ export function PatientsPage() {
         patient.code.toLowerCase().includes(normalizedQuery),
     );
   }, [patients, query]);
+  const selectedPatient = patients.find((patient) => patient.id === selectedPatientId) ?? filteredPatients[0];
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,6 +88,13 @@ export function PatientsPage() {
                   <div className="text-left md:text-right">
                     <p className="text-2xl font-semibold tabular-nums text-clinic-ink">{visits.length}</p>
                     <p className="text-xs text-clinic-muted">appointments</p>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPatientId(patient.id)}
+                      className="mt-3 min-h-9 rounded-md border border-clinic-line bg-white px-3 text-xs font-semibold text-clinic-ink"
+                    >
+                      Documents
+                    </button>
                   </div>
                 </article>
               );
@@ -147,6 +157,10 @@ export function PatientsPage() {
             </button>
           </form>
         </section>
+
+        {selectedPatient ? (
+          <PatientDocumentsPanel patientId={selectedPatient.id} patientName={selectedPatient.name} />
+        ) : null}
       </div>
     </section>
   );
