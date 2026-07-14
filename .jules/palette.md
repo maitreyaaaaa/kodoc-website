@@ -1,0 +1,3 @@
+## 2023-10-27 - Screen Reader Visibility of Responsive Buttons
+**Learning:** Using Tailwind's `hidden` utility (which applies `display: none`) to hide button text on smaller screens removes that text entirely from the accessibility tree. For icon-and-text buttons responsive on mobile (e.g., `<span className="hidden sm:inline">Text</span>`), the button becomes an icon-only button on mobile with NO accessible name if `aria-hidden="true"` is on the icon.
+**Action:** Always add an explicit `aria-label` to buttons where the inner text might be visually hidden using `display: none` at certain breakpoints, or use `.sr-only` instead of `.hidden`.

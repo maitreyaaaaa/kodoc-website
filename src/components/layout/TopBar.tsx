@@ -46,6 +46,8 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         <button
           type="button"
           className="inline-flex min-h-10 items-center gap-2 rounded-md bg-clinic-teal px-3 text-sm font-semibold text-white hover:bg-clinic-tealDark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-teal"
+          aria-label="New Appointment"
+          title="New Appointment"
         >
           <Plus className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">New Appointment</span>
@@ -54,6 +56,8 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         <button
           type="button"
           className="inline-flex min-h-10 items-center gap-2 rounded-md border border-clinic-line bg-white px-3 text-sm font-semibold text-clinic-ink hover:bg-slate-50"
+          aria-label="Add Patient"
+          title="Add Patient"
         >
           <Plus className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">Add Patient</span>
