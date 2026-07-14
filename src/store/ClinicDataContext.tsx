@@ -507,24 +507,30 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       );
     }
 
+    // ⚡ Bolt: Use O(1) Map lookups for frequently accessed getters instead of O(n) array `.find()`
+    const patientsMap = new Map(patients.map(p => [p.id, p]));
+    const doctorsMap = new Map(doctors.map(d => [d.id, d]));
+    const appointmentsMap = new Map(appointments.map(a => [a.id, a]));
+    const consultationsMap = new Map(consultations.map(c => [c.appointmentId, c]));
+
     function getPatientName(patientId: string) {
-      return patients.find((patient) => patient.id === patientId)?.name ?? "Unknown patient";
+      return patientsMap.get(patientId)?.name ?? "Unknown patient";
     }
 
     function getPatientCode(patientId: string) {
-      return patients.find((patient) => patient.id === patientId)?.code ?? "KDC-00000";
+      return patientsMap.get(patientId)?.code ?? "KDC-00000";
     }
 
     function getDoctorName(doctorId: string) {
-      return doctors.find((doctor) => doctor.id === doctorId)?.name ?? "Unassigned doctor";
+      return doctorsMap.get(doctorId)?.name ?? "Unassigned doctor";
     }
 
     function getAppointmentById(appointmentId: string) {
-      return appointments.find((appointment) => appointment.id === appointmentId);
+      return appointmentsMap.get(appointmentId);
     }
 
     function getConsultationByAppointmentId(appointmentId: string) {
-      return consultations.find((consultation) => consultation.appointmentId === appointmentId);
+      return consultationsMap.get(appointmentId);
     }
 
     function getMessagesForConversation(conversationId: string) {
