@@ -166,7 +166,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ClinicDataContextValue>(() => {
     function recordAudit(action: string, entityType: string, entityLabel: string, detail: string) {
       const entry: AuditLogEntry = {
-        id: `audit-${Date.now()}`,
+        id: `audit-${crypto.randomUUID()}`,
         action,
         entityType,
         entityLabel,
@@ -185,7 +185,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
     function addPatient(input: NewPatientInput) {
       const nextNumber = patients.length + 1;
       const patient: Patient = {
-        id: `p-${Date.now()}`,
+        id: `p-${crypto.randomUUID()}`,
         code: `GFC-${String(nextNumber + 141).padStart(5, "0")}`,
         name: input.name.trim(),
         phone: input.phone.trim(),
@@ -201,7 +201,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       const service = services.find((item) => item.id === input.serviceId);
       const nextToken = Math.max(0, ...appointments.map((appointment) => appointment.token)) + 1;
       const appointment: Appointment = {
-        id: `a-${Date.now()}`,
+        id: `a-${crypto.randomUUID()}`,
         token: nextToken,
         time: input.time,
         patientId: input.patientId,
@@ -236,7 +236,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
 
     function addDoctor(input: NewDoctorInput) {
       const doctor: Doctor = {
-        id: `dr-${Date.now()}`,
+        id: `dr-${crypto.randomUUID()}`,
         name: input.name.trim(),
         specialty: input.specialty.trim(),
         workingWindow: input.workingWindow.trim(),
@@ -260,7 +260,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
 
     function addService(input: NewServiceInput) {
       const service: Service = {
-        id: `svc-${Date.now()}`,
+        id: `svc-${crypto.randomUUID()}`,
         name: input.name.trim(),
         duration: input.duration,
         price: input.price,
@@ -291,7 +291,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
       setConsultations((current) => {
         const existing = current.find((consultation) => consultation.appointmentId === input.appointmentId);
         const base: Consultation = {
-          id: existing?.id ?? `c-${Date.now()}`,
+          id: existing?.id ?? `c-${crypto.randomUUID()}`,
           appointmentId: input.appointmentId,
           patientId: appointment.patientId,
           doctorId: appointment.doctorId,
@@ -370,7 +370,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
 
     function sendStaffMessage(input: SendStaffMessageInput) {
       const message: Message = {
-        id: `msg-${Date.now()}`,
+        id: `msg-${crypto.randomUUID()}`,
         conversationId: input.conversationId,
         role: "staff",
         content: input.content.trim(),
@@ -451,7 +451,7 @@ export function ClinicDataProvider({ children }: { children: ReactNode }) {
 
     function addClinicUser(input: AddClinicUserInput) {
       const user: ClinicUser = {
-        id: `u-${Date.now()}`,
+        id: `u-${crypto.randomUUID()}`,
         name: input.name.trim(),
         username: input.username.trim(),
         role: input.role,
